@@ -1,0 +1,20 @@
+# 文件路径: .github/workflows/prevent-supabase-pause.yml
+
+name: Keep Supabase Awake
+
+on:
+  schedule:
+    # 定时任务：北京时间每周一和周四早上8点运行一次 (UTC时间 0:00)
+    # 这确保活动间隔小于7天，防止项目暂停
+    - cron: '0 0 * * 1,4'
+  workflow_dispatch:  # 允许你手动触发
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send a GET request to wake up Supabase
+        run: |
+          curl -X GET "https://okuzkqxjfdihypcvvqen.supabase.co/rest/v1/" \
+          -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+          -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}"
